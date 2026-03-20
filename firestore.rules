@@ -1,0 +1,150 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: checkins
+    // Fields: uid (string), date (string), streak (number), lastCheckIn (timestamp)
+    //
+    // Collection: gratitudes
+    // Fields: uid (string), items (list), createdAt (timestamp), archived (bool)
+    //
+    // Collection: moments
+    // Fields: uid (string), imageUrl (string), caption (string), createdAt (timestamp)
+    //
+    // Collection: mindFlows
+    // Fields: uid (string), text (string), icon (string), color (string), createdAt (timestamp)
+    //
+    // Collection: goals
+    // Fields: uid (string), title (string), progress (string), completed (bool), createdAt (timestamp)
+    //
+    // Collection: visions
+    // Fields: uid (string), text (string), progress (number), updatedAt (timestamp)
+    //
+    // Collection: scripts
+    // Fields: uid (string), scene (string), text (string), color (string), textColor (string), createdAt (timestamp)
+    //
+    // Collection: anchors
+    // Fields: uid (string), anchorId (string), date (string), completed (bool)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidString(field, maxLen) {
+      return request.resource.data[field] is string && request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validators
+    function isValidCheckin(data) {
+      return data.uid == request.auth.uid && data.date is string && data.streak is number;
+    }
+
+    function isValidGratitude(data) {
+      return data.uid == request.auth.uid && data.items is list && data.items.size() <= 3;
+    }
+
+    function isValidMoment(data) {
+      return data.uid == request.auth.uid && data.imageUrl is string;
+    }
+
+    function isValidMindFlow(data) {
+      return data.uid == request.auth.uid && data.text is string && data.text.size() <= 500;
+    }
+
+    function isValidGoal(data) {
+      return data.uid == request.auth.uid && data.title is string && data.title.size() <= 100;
+    }
+
+    function isValidVision(data) {
+      return data.uid == request.auth.uid && data.text is string && data.text.size() <= 500;
+    }
+
+    function isValidScript(data) {
+      return data.uid == request.auth.uid && data.scene is string && data.text is string;
+    }
+
+    function isValidAnchor(data) {
+      return data.uid == request.auth.uid && data.anchorId is string && data.date is string;
+    }
+
+    // Rules
+    match /checkins/{id} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidCheckin(request.resource.data);
+      allow update: if isDocOwner() && isValidCheckin(request.resource.data);
+    }
+
+    match /gratitudes/{id} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidGratitude(request.resource.data);
+      allow update: if isDocOwner() && isValidGratitude(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /moments/{id} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidMoment(request.resource.data);
+      allow update: if isDocOwner() && isValidMoment(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /mindFlows/{id} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidMindFlow(request.resource.data);
+      allow update: if isDocOwner() && isValidMindFlow(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /goals/{id} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidGoal(request.resource.data);
+      allow update: if isDocOwner() && isValidGoal(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /visions/{id} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidVision(request.resource.data);
+      allow update: if isDocOwner() && isValidVision(request.resource.data);
+    }
+
+    match /scripts/{id} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidScript(request.resource.data);
+      allow update: if isDocOwner() && isValidScript(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /anchors/{id} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidAnchor(request.resource.data);
+      allow update: if isDocOwner() && isValidAnchor(request.resource.data);
+    }
+    
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}

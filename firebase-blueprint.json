@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "checkin": {
+      "title": "Check-in",
+      "description": "Daily mindfulness check-in record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "streak": { "type": "number" },
+        "lastCheckIn": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "date"]
+    },
+    "gratitude": {
+      "title": "Gratitude",
+      "description": "Three good things recorded daily",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "archived": { "type": "boolean" }
+      },
+      "required": ["uid", "items", "createdAt"]
+    },
+    "moment": {
+      "title": "Happiness Moment",
+      "description": "Uploaded happy moments with images",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "caption": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "imageUrl", "createdAt"]
+    },
+    "mindFlow": {
+      "title": "Mind Flow",
+      "description": "Journal entries of thoughts and feelings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "text": { "type": "string" },
+        "icon": { "type": "string" },
+        "color": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "text", "createdAt"]
+    },
+    "goal": {
+      "title": "Short-term Goal",
+      "description": "User's short-term mindfulness goals",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "progress": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "createdAt"]
+    },
+    "vision": {
+      "title": "Long-term Vision",
+      "description": "User's long-term vision (single record)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "text": { "type": "string" },
+        "progress": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "text"]
+    },
+    "script": {
+      "title": "Communication Script",
+      "description": "Saved communication scripts for boundaries",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "scene": { "type": "string" },
+        "text": { "type": "string" },
+        "color": { "type": "string" },
+        "textColor": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "scene", "text", "createdAt"]
+    },
+    "anchor": {
+      "title": "Self-care Anchor",
+      "description": "Daily self-care anchor check-ins",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "anchorId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "completed": { "type": "boolean" }
+      },
+      "required": ["uid", "anchorId", "date"]
+    }
+  },
+  "firestore": {
+    "/checkins/{checkinId}": { "schema": "checkin", "description": "User check-in data" },
+    "/gratitudes/{gratitudeId}": { "schema": "gratitude", "description": "User gratitude entries" },
+    "/moments/{momentId}": { "schema": "moment", "description": "User happiness moments" },
+    "/mindFlows/{mindFlowId}": { "schema": "mindFlow", "description": "User mind flow entries" },
+    "/goals/{goalId}": { "schema": "goal", "description": "User short-term goals" },
+    "/visions/{visionId}": { "schema": "vision", "description": "User long-term vision" },
+    "/scripts/{scriptId}": { "schema": "script", "description": "User communication scripts" },
+    "/anchors/{anchorId}": { "schema": "anchor", "description": "User self-care anchor check-ins" }
+  }
+}
