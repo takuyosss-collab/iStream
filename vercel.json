@@ -1,0 +1,24 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/login",
+      "destination": "/api/login"
+    },
+    {
+      "source": "/api/data/:userId",
+      "destination": "/api/data?userId=:userId"
+    },
+    {
+      "source": "/api/data/:userId/:collection",
+      "destination": "/api/update?userId=:userId&collection=:collection"
+    },
+    {
+      "source": "/api/data/:userId/:collection/:id",
+      "destination": "/api/update?userId=:userId&collection=:collection&id=:id"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ]
+}

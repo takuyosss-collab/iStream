@@ -1,9 +1,15 @@
 import express from "express";
 import { createServer as createViteServer } from "vite";
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
+import { 
+  supabase, 
+  COLLECTION_TABLE_MAP, 
+  DEFAULT_EXAMPLE_SCRIPTS, 
+  toCamelCase, 
+  toSnakeCase 
+} from "./src/lib/db.js";
 
 // 优先读取 .env.local，如果存在的话
 dotenv.config({ path: ".env.local" });
@@ -12,94 +18,6 @@ dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-// Supabase 客户端初始化
-// NOTE: 使用 service_role_key 绕过 RLS，适合后端服务端调用
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-if (!supabaseUrl || !supabaseKey) {
-  console.error("缺少 SUPABASE_URL 或 SUPABASE_SERVICE_ROLE_KEY 环境变量");
-  process.exit(1);
-}
-
-const supabase: SupabaseClient = createClient(supabaseUrl, supabaseKey);
-
-/**
- * 集合名到数据库表名的映射
- * NOTE: 前端使用 camelCase 集合名，数据库使用 snake_case 表名
- */
-const COLLECTION_TABLE_MAP: Record<string, string> = {
-  gratitudes: "gratitudes",
-  moments: "moments",
-  mindFlow: "mind_flows",
-  goals: "goals",
-  scripts: "scripts",
-  anchors: "anchors",
-  vision: "visions",
-  streak: "streaks",
-};
-
-/**
- * 默认的示例沟通剧本
- * NOTE: 新用户注册时插入到 scripts 表
- */
-const DEFAULT_EXAMPLE_SCRIPTS = [
-  {
-    scene: "拒绝不合理加班",
-    text: "\u201c我很重视这项工作，但目前我的精力已经饱和。为了保证产出质量，我建议明天早上再处理，或者我们重新排一下优先级？\u201d",
-    color: "border-primary",
-    text_color: "text-primary",
-    is_example: true,
-  },
-  {
-    scene: "应对否定评价",
-    text: "\u201c谢谢你的反馈。我希望能更具体地了解哪些部分需要改进，这样我可以更有针对性地调整方案。\u201d",
-    color: "border-secondary",
-    text_color: "text-secondary",
-    is_example: true,
-  },
-];
-
-/**
- * 将数据库行的 snake_case 字段转换为前端所需的 camelCase 字段
- */
-function toCamelCase(row: Record<string, any>): Record<string, any> {
-  const mapping: Record<string, string> = {
-    user_id: "userId",
-    image_url: "imageUrl",
-    created_at: "createdAt",
-    updated_at: "updatedAt",
-    text_color: "textColor",
-    is_example: "isExample",
-  };
-  const result: Record<string, any> = {};
-  for (const [key, value] of Object.entries(row)) {
-    const camelKey = mapping[key] || key;
-    result[camelKey] = value;
-  }
-  return result;
-}
-
-/**
- * 将前端 camelCase 字段转换为数据库 snake_case 字段
- */
-function toSnakeCase(data: Record<string, any>): Record<string, any> {
-  const mapping: Record<string, string> = {
-    userId: "user_id",
-    imageUrl: "image_url",
-    createdAt: "created_at",
-    updatedAt: "updated_at",
-    textColor: "text_color",
-    isExample: "is_example",
-  };
-  const result: Record<string, any> = {};
-  for (const [key, value] of Object.entries(data)) {
-    const snakeKey = mapping[key] || key;
-    result[snakeKey] = value;
-  }
-  return result;
-}
 
 async function startServer() {
   const app = express();
