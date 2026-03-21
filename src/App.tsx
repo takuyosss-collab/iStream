@@ -15,6 +15,9 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username })
     });
+    if (!res.ok) {
+        throw res;
+    }
     return res.json();
   },
   async getData(userId: string) {
